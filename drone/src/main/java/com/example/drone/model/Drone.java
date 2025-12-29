@@ -11,7 +11,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class DroneModel {
+public class Drone {
     private String id;
     private double lat;
     private double lon;
@@ -22,7 +22,7 @@ public class DroneModel {
     private double safetyRadius; // m
     private boolean isColliding = false;
 
-    public DroneModel(DroneInitRequest req) {
+    public Drone(DroneInitRequest req) {
         this.id = UUID.randomUUID().toString();
         this.lat = req.getLat();
         this.lon = req.getLon();

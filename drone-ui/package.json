@@ -25,7 +25,9 @@
     "start:built": "npx http-server -a localhost -p 8080 dist/"
   },
   "dependencies": {
-    "cesium": "^1.114.0"
+    "@stomp/stompjs": "^7.2.1",
+    "cesium": "^1.114.0",
+    "sockjs-client": "^1.6.1"
   },
   "devDependencies": {
     "copy-webpack-plugin": "^9.1.0",

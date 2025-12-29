@@ -8,7 +8,7 @@ import {
   } from "cesium";
   
   export class DroneSim {
-    constructor(viewer, name, assetUri) {
+    constructor(viewer, name, assetUri, safetyRadius) {
       this.viewer = viewer;
       this.name = name;
       this.positionProperty = new SampledPositionProperty();
@@ -22,6 +22,12 @@ import {
           minimumPixelSize: 128,
           maximumScale: 20000,
         },
+        ellipsoid: {
+            radii: new Cartesian3(safetyRadius, safetyRadius, safetyRadius),
+            material: Color.CYAN.withAlpha(0.3),
+            outline: false,
+            // outlineColor: Cesium.Color.CYAN
+          },
         label: {
           text: this.name,
           font: "30pt sans-serif",
@@ -32,9 +38,16 @@ import {
       });
     }
   
-    updatePosition(lon, lat, alt) {
+    updatePosition(lon, lat, alt, isColliding) {
       const now = JulianDate.now();
       const position = Cartesian3.fromDegrees(lon, lat, alt);
       this.positionProperty.addSample(now, position);
+      if (isColliding) {
+        this.entity.label.fillColor = Color.RED;
+        this.entity.ellipsoid.material = Color.RED.withAlpha(0.3);
+      } else {
+        this.entity.label.fillColor = Color.YELLOW;
+        this.entity.ellipsoid.material = Color.CYAN.withAlpha(0.3);
+      }
     }
   }

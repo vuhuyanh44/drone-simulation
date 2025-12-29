@@ -1,6 +1,7 @@
 package com.example.drone.service;
 
-import com.example.drone.model.DroneModel;
+import com.example.drone.model.Drone;
+import com.example.drone.model.WarningMessage;
 import com.example.drone.utils.GeoUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,12 +17,12 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 @Slf4j
 public class SimulationService {
-    private final Map<String, DroneModel> activeDrones = new ConcurrentHashMap<>();
+    private final Map<String, Drone> activeDrones = new ConcurrentHashMap<>();
 
     @Autowired
     private SimpMessagingTemplate messagingTemplate;
 
-    public DroneModel addDrone(DroneModel drone) {
+    public Drone addDrone(Drone drone) {
         activeDrones.put(drone.getId(), drone);
         return drone;
     }
@@ -37,19 +38,20 @@ public class SimulationService {
 
         double deltaTime = 0.1;
 
-        List<DroneModel> droneList = new ArrayList<>(activeDrones.values());
+        List<Drone> droneList = new ArrayList<>(activeDrones.values());
+        List<WarningMessage> warningMessageList = new ArrayList<>();
 
         droneList.forEach(d -> d.setColliding(false));
 
-        for (DroneModel drone : droneList) {
+        for (Drone drone : droneList) {
             GeoUtils.moveDrone(drone, deltaTime);
             log.info(String.format("Position of drone %s: %f, %f, %f", drone.getId(), drone.getLat(), drone.getLon(), drone.getAltitude()));
         }
 
         for (int i = 0; i < droneList.size(); i++) {
             for (int j = i + 1; j < droneList.size(); j++) {
-                DroneModel d1 = droneList.get(i);
-                DroneModel d2 = droneList.get(j);
+                Drone d1 = droneList.get(i);
+                Drone d2 = droneList.get(j);
 
                 double distance = GeoUtils.calculateDistance(d1, d2);
                 double collisionThreshold = d1.getSafetyRadius() + d2.getSafetyRadius();
@@ -58,9 +60,18 @@ public class SimulationService {
                     d1.setColliding(true);
                     d2.setColliding(true);
                     log.warn("WARNING: Collision detected between {} and {}", d1.getId(), d2.getId());
+                    WarningMessage warning = new WarningMessage(
+                            d1.getId(),
+                            d2.getId(),
+                            "COLLISION WARNING",
+                            String.format("WARNING: Collision detected between %s and %s \nat lat:%f lon:%f alt%f",
+                                    d1.getId(), d2.getId(), d1.getLat(), d1.getLon(), d1.getAltitude())
+                    );
+                    warningMessageList.add(warning);
                 }
             }
         }
         messagingTemplate.convertAndSend("/topic/telemetry", droneList);
+        messagingTemplate.convertAndSend("/topic/warning", warningMessageList);
     }
 }

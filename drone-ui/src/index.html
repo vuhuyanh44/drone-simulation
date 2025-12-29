@@ -1,9 +1,70 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-  </head>
-  <body>
-    <div id="cesiumContainer"></div>
-  </body>
+
+<head>
+  <meta charset="utf-8" />
+</head>
+
+<body>
+  <button id="toggle-panel-btn"
+    style="position: absolute; top: 20px; left: 20px; z-index: 1001; display: none; padding: 10px 15px; background: #00d4ff; color: #000; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">
+    ☰
+  </button>
+
+  <div id="control-panel"
+    style="position: absolute; top: 20px; left: 20px; z-index: 1000; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(10px); padding: 20px; border-radius: 12px; color: #e2e8f0; width: 280px; border: 1px solid rgba(255,255,255,0.1); font-family: 'Segoe UI', sans-serif; transition: all 0.3s ease;">
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+      <h3 style="margin: 0; color: #00d4ff; font-size: 16px; letter-spacing: 1px;">DRONE INITIATION</h3>
+      <span id="close-panel-btn" style="cursor: pointer; font-size: 20px;">×</span>
+    </div>
+
+    <div style="max-height: 70vh; overflow-y: auto; padding-right: 5px;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="input-group">
+          <label>Lat (Vĩ độ)</label>
+          <input type="number" id="req_lat" value="21.0285" step="0.0001">
+        </div>
+        <div class="input-group">
+          <label>Lon (Kinh độ)</label>
+          <input type="number" id="req_lon" value="105.8542" step="0.0001">
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="input-group">
+          <label>Altitude (Độ cao m)</label>
+          <input type="number" id="req_alt" value="100">
+        </div>
+        <div class="input-group">
+          <label>Heading (Hướng bay °)</label>
+          <input type="number" id="req_heading" value="90">
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 10px;">
+        <div class="input-group">
+          <label>Speed (m/s)</label>
+          <input type="number" id="req_speed" value="10">
+        </div>
+        <div class="input-group">
+          <label>Alt Speed</label>
+          <input type="number" id="req_altSpeed" value="0.5">
+        </div>
+        <div class="input-group">
+          <label>Safety Radius (m)</label>
+          <input type="number" id="req_radius" value="50">
+        </div>
+      </div>
+
+    </div>
+
+    <button id="btnAddDrones" class="btn-primary">ADD DRONE</button>
+    <button id="btnMoveCamera" class="btn-primary">MOVE CAMERA</button>
+    <button id="btnAddSampleDrones" class="btn-primary">SAMPLE DATA</button>
+    <button id="btnClearDrones" class="btn-danger">CLEAR ALL</button>
+
+  </div>
+  <div id="cesiumContainer"></div>
+</body>
+
 </html>

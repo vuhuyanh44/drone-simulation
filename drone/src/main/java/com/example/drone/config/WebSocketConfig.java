@@ -20,7 +20,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer{
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws-drone-simulation")
-                .setAllowedOriginPatterns("*") // Cho phép CORS
+                .setAllowedOriginPatterns("*")
                 .withSockJS();
     }
 }

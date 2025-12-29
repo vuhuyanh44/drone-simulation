@@ -1,11 +1,11 @@
 package com.example.drone.utils;
 
-import com.example.drone.model.DroneModel;
+import com.example.drone.model.Drone;
 
 public class GeoUtils {
     private static final double EARTH_RADIUS = 6371000;
 
-    public static void moveDrone(DroneModel drone, double deltaTimeInSeconds) {
+    public static void moveDrone(Drone drone, double deltaTimeInSeconds) {
         double distance = drone.getSpeed() * deltaTimeInSeconds;
         double distRatio = distance / EARTH_RADIUS;
         double distRatioSine = Math.sin(distRatio);
@@ -26,12 +26,12 @@ public class GeoUtils {
 
         double endAlt = drone.getAltitude() + drone.getAltSpeed() * deltaTimeInSeconds;
 
-        drone.setAltitude(endAlt);
+        drone.setAltitude(endAlt < 0 ? 0 : endAlt);
         drone.setLat(Math.toDegrees(endLatRad));
         drone.setLon(Math.toDegrees(endLonRad));
     }
 
-    public static double calculateDistance(DroneModel d1, DroneModel d2) {
+    public static double calculateDistance(Drone d1, Drone d2) {
         double dLat = Math.toRadians(d2.getLat() - d1.getLat());
         double dLon = Math.toRadians(d2.getLon() - d1.getLon());
         double a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
