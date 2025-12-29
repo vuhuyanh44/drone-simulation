@@ -20,17 +20,23 @@ import { DroneSim } from "./js/DroneSim";
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 
+//init
 Ion.defaultAccessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJlOTU3NzBiNi0yZjk0LTRkM2QtYjhmMS0xZDEzNWVmYmU1MDUiLCJpZCI6MzcyODE3LCJpYXQiOjE3NjY3MTk4OTh9.O3ku5Dx0UPzn0kJX_g4NCIQWZ_VgqLM94kK-nD6npgs";
 
 const viewer = new Viewer("cesiumContainer", {
   terrainProvider: await createWorldTerrainAsync(),
   shouldAnimate: true,
-  // terrain: Terrain.fromWorldTerrain(),
 });
+
+const droneResources = [
+  await IonResource.fromAssetId(4287695),
+  await IonResource.fromAssetId(4287747),
+];
 
 const osmBuildingsTileset = await createOsmBuildingsAsync();
 viewer.scene.primitives.add(osmBuildingsTileset);
 
+//right side
 const panel = document.getElementById('control-panel');
 const openBtn = document.getElementById('toggle-panel-btn');
 const closeBtn = document.getElementById('close-panel-btn');
@@ -52,6 +58,7 @@ openBtn.onclick = () => {
 const droneMap = new Map();
 let isFirstZoom = true;
 
+//call api
 btnAddDrones.onclick = async () => {
   const payload = {
     lat: parseFloat(document.getElementById('req_lat').value),
@@ -64,7 +71,7 @@ btnAddDrones.onclick = async () => {
   };
 
   try {
-    const response = await fetch(`http://localhost:8082/api/simulation/add`, {
+    const response = await fetch(`http://localhost:8081/api/simulation/add`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -94,7 +101,7 @@ btnMoveCamera.onclick = async () => {
 
 btnRemoveDrones.onclick = async () => {
   try {
-    const response = await fetch(`http://localhost:8082/api/simulation`, {
+    const response = await fetch(`http://localhost:8081/api/simulation`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' }
     });
@@ -110,7 +117,7 @@ btnRemoveDrones.onclick = async () => {
 
 btnAddSampleDrones.onclick = async () => {
   try {
-    const response = await fetch(`http://localhost:8082/api/simulation/sample`, {
+    const response = await fetch(`http://localhost:8081/api/simulation/sample`, {
       method: 'GET',
       headers: { 'Content-Type': 'application/json' }
     });
@@ -123,11 +130,7 @@ btnAddSampleDrones.onclick = async () => {
   }
 };
 
-const droneResources = [
-  await IonResource.fromAssetId(4287695),
-  await IonResource.fromAssetId(4287747),
-];
-
+//sync drone
 function syncDroneMapWithSet(droneMap, droneIdSet, viewer) {
   for (const [id, drone] of droneMap.entries()) {
 
@@ -147,6 +150,7 @@ function registerDrone(id, safetyRadius) {
   return drone;
 }
 
+// Toast message
 const alertCooldowns = new Map();
 const COOLDOWN_TIME = 10000;
 
@@ -189,6 +193,23 @@ function handleCollisionAlert(data) {
     }
 }
 
+// get lat, lon of selected point
+let tempMarker = null;
+
+function addTemporaryMarker(position) {
+  if (tempMarker) {
+      viewer.entities.remove(tempMarker);
+  }
+  tempMarker = viewer.entities.add({
+      position: position,
+      point: {
+          pixelSize: 10,
+          color: Color.YELLOW,
+          outlineColor: Color.BLACK,
+          outlineWidth: 2
+      }
+  });
+}
 const handler = new ScreenSpaceEventHandler(viewer.scene.canvas);
 handler.setInputAction(function (movement) {
     const ray = viewer.camera.getPickRay(movement.position);
@@ -199,9 +220,6 @@ handler.setInputAction(function (movement) {
         
         const longitude = Math.toDegrees(cartographic.longitude);
         const latitude = Math.toDegrees(cartographic.latitude);
-        const altitude = cartographic.height; 
-
-        console.log(`Tọa độ đã chọn: Lon: ${longitude}, Lat: ${latitude}, Alt: ${altitude}`);
 
         document.getElementById('req_lon').value = longitude.toFixed(15);
         document.getElementById('req_lat').value = latitude.toFixed(15);
@@ -210,34 +228,19 @@ handler.setInputAction(function (movement) {
     }
 }, ScreenSpaceEventType.LEFT_CLICK);
 
-let tempMarker = null;
 
-function addTemporaryMarker(position) {
-    if (tempMarker) {
-        viewer.entities.remove(tempMarker);
-    }
-    tempMarker = viewer.entities.add({
-        position: position,
-        point: {
-            pixelSize: 10,
-            color: Color.YELLOW,
-            outlineColor: Color.BLACK,
-            outlineWidth: 2
-        }
-    });
-}
 
 async function init() {
 
   const stompClient = new Client({
-    brokerURL: 'ws://localhost:8082/ws-drone-simulation',
-    webSocketFactory: () => new SockJS('http://localhost:8082/ws-drone-simulation'),
+    brokerURL: 'ws://localhost:8081/ws-drone-simulation',
+    webSocketFactory: () => new SockJS('http://localhost:8081/ws-drone-simulation'),
     onConnect: () => {
       console.log('WebSocket connected');
 
       stompClient.subscribe('/topic/telemetry', (message) => {
         const droneList = JSON.parse(message.body);
-
+        console.log(droneList)
         syncDroneMapWithSet(droneMap, droneList.map(item => item.id), viewer);
         if (droneMap.size === 0) {
           isFirstZoom = true;

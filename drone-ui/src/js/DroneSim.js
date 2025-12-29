@@ -26,7 +26,6 @@ import {
             radii: new Cartesian3(safetyRadius, safetyRadius, safetyRadius),
             material: Color.CYAN.withAlpha(0.3),
             outline: false,
-            // outlineColor: Cesium.Color.CYAN
           },
         label: {
           text: this.name,
